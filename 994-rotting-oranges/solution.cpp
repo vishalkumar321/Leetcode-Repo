@@ -1,51 +1,50 @@
 class Solution {
-public:
-    int orangesRotting(vector<vector<int>>& grid) {
+    public int orangesRotting(int[][] grid) {
+        int m = grid.length;
+        int n = grid[0].length;
 
-        int n = grid.size();
-        int m = grid[0].size();
-        queue<pair<pair<int, int>, int>> q;
-        vector<vector<int>> vis(n, vector<int>(m, 0));
+        Queue<int[]> q = new LinkedList<>();
+        boolean[][] visited = new boolean[m][n];
 
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
                 if (grid[i][j] == 2) {
-                    q.push({{i, j}, 0});
-                    vis[i][j] = 2;
-                } else {
-                    vis[i][j] = 0;
+                    q.add(new int[] { i, j, 0 });
+                    visited[i][j] = true;
                 }
             }
         }
 
-        int tm = 0;
-        int drow[] = {-1, 0, +1, 0};
-        int dcol[] = {0, +1, 0, -1};
+        int minute = 0;
+        while (!q.isEmpty()) {
+            int[] node = q.poll();
 
-        while (!q.empty()) {
-            int r = q.front().first.first;
-            int c = q.front().first.second;
-            int t = q.front().second;
-            tm = max(tm, t);
-            q.pop();
+            int row = node[0];
+            int col = node[1];
+            int step = node[2];
+
+            minute = Math.max(minute, step);
+            int[] delRow = { 0, 1, 0, -1 };
+            int[] delCol = { 1, 0, -1, 0 };
 
             for (int i = 0; i < 4; i++) {
-                int nrow = r + drow[i];
-                int ncol = c + dcol[i];
-                if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m &&
-                    vis[nrow][ncol] != 2 && grid[nrow][ncol] == 1) {
-                    q.push({{nrow, ncol}, t + 1});
-                    vis[nrow][ncol] = 2;
+                int nrow = row + delRow[i];
+                int ncol = col + delCol[i];
+
+                if (nrow >= 0 && nrow < m && ncol >= 0 && ncol < n && grid[nrow][ncol] == 1 && !visited[nrow][ncol]) {
+                    q.add(new int[] { nrow, ncol, step + 1 });
+                    visited[nrow][ncol] = true;
                 }
             }
         }
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                if (vis[i][j] != 2 && grid[i][j] == 1) {
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1 && !visited[i][j]) {
                     return -1;
                 }
             }
         }
-        return tm;
+        return minute;
     }
-};
+}
